@@ -38,3 +38,14 @@
 .hover\:border-\[\#6D28D9\]\/30:hover{border-color:rgb(109 40 217 / .3)}
 .hover\:border-\[\#6D28D9\]\/35:hover{border-color:rgb(109 40 217 / .35)}
 .hover\:border-\[\#6D28D9\]\/40:hover{border-color:rgb(109 40 217 / .4)}
+
+
+/* Correções de contraste identificadas na vistoria geral */
+.\!from-\[\#C2410C\]{--tw-gradient-from:#C2410C var(--tw-gradient-from-position)!important;--tw-gradient-to:rgb(194 65 12 / 0) var(--tw-gradient-to-position)!important;--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)!important}
+.\!to-\[\#9A3412\]{--tw-gradient-to:#9A3412 var(--tw-gradient-to-position)!important}
+.hover\:\!from-\[\#9A3412\]:hover{--tw-gradient-from:#9A3412 var(--tw-gradient-from-position)!important;--tw-gradient-to:rgb(154 52 18 / 0) var(--tw-gradient-to-position)!important;--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)!important}
+.hover\:\!to-\[\#7C2D12\]:hover{--tw-gradient-to:#7C2D12 var(--tw-gradient-to-position)!important}
+.\!text-\[\#1E1E1E\]{--tw-text-opacity:1!important;color:rgb(30 30 30 / var(--tw-text-opacity))!important}
+.front-hero-title{background-image:linear-gradient(to right,#6D28D9,#4C1D95,#C2410C);background-clip:text;-webkit-background-clip:text;color:transparent}
+.front-hero-price{color:#6D28D9}
+@keyframes pulse-cta{0%,to{transform:scale(1);box-shadow:0 6px 20px rgba(194,65,12,.28)}50%{transform:scale(1.025);box-shadow:0 9px 26px rgba(194,65,12,.42)}}
