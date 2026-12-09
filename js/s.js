@@ -3,7 +3,6 @@
 (function (w, d) {
   "use strict";
   var RE = /^[A-Za-z0-9]{20}$/;
-  var PIXEL_RE = /^\d{5,25}$/;
   var me = d.currentScript;
   var ORIGIN = me && me.src ? new URL(me.src).origin : "https://painel.tajokefy.online";
   var ENDPOINT = ORIGIN + "/api/c";
@@ -19,7 +18,7 @@
   // Pixel ativo nesta página (null = modo sombra: só registra, nada vai para a Meta pelo navegador).
   // A página pode já ter carregado o Pixel no <head> (w.__tjk.pixel, com o eventID do PageView em w.__tjk.pv):
   // assim ele não espera este script nem o painel, e quem sai rápido ainda é contado pela Meta.
-  var PIXEL = w.__tjk && PIXEL_RE.test(w.__tjk.pixel || "") && w.fbq ? String(w.__tjk.pixel) : null;
+  var PIXEL = null;
   // Trocas de checkout deste domínio, vindas do painel: { "app.zuptos.com.br/checkout/abc": "https://..." }.
   var SWAPS = {};
   // Regras extras de "Iniciar checkout" vindas do painel (como na UTMify), para botões que não são link de checkout:
@@ -72,157 +71,11 @@
     return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20);
   }
 
-  // Carrega o Pixel da Meta (sem o PageView automático do código padrão: nós disparamos com eventID).
-  // Se a página já tem outro Pixel (ex.: o da UTMify), não carrega: misturar contaria em dobro.
-  function startPixel(id) {
-    if (PIXEL || !PIXEL_RE.test(id || "") || w.fbq) return;
-    (function (f, b, e, v) {
-      var n = (f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); });
-      if (!f._fbq) f._fbq = n;
-      n.push = n; n.loaded = true; n.version = "2.0"; n.queue = [];
-      var t = b.createElement(e); t.async = true; t.src = v;
-      var s0 = b.getElementsByTagName(e)[0]; s0.parentNode.insertBefore(t, s0);
-    })(w, d, "script", "https://connect.facebook.net/en_US/fbevents.js");
-    PIXEL = id;
-    // external_id em texto: o Pixel faz o hash SHA-256 (o servidor manda o mesmo hash).
-    w.fbq("init", PIXEL, visitorId() ? { external_id: visitorId() } : {});
-    pixel("PageView", pageViewEid);
-    // ViewContent que aconteceu antes do Pixel carregar: dispara agora, com o mesmo eventID.
-    if (viewContentEid) pixel("ViewContent", viewContentEid);
-  }
+  // Eventos da Meta e envio de eventos ao servidor foram desativados.
+  function pixel() {}
+  function send() { return null; }
 
-  function pixel(eventName, eid) {
-    if (PIXEL && w.fbq) { try { w.fbq("track", eventName, {}, { eventID: eid }); } catch (e) {} }
-  }
-
-  function send(eventName, presetEid) {
-    var uid = visitorId();
-    if (!uid) return null;
-    var eid = presetEid || uuid();
-    var body = JSON.stringify({
-      v: 1, eid: eid, uid: uid, ev: eventName, url: w.location.href,
-      ref: d.referrer || undefined, fbp: cookie("_fbp"), fbc: cookie("_fbc"),
-      // Teste A/B de ticket: versão sorteada pelo Cloudflare da página ("<id do teste>.A" ou ".B").
-      ab: cookie("tjk_ab")
-    });
-    // sendBeacon sobrevive à saída da página (clique no checkout). text/plain evita preflight de CORS.
-    var sent = false;
-    try { sent = w.navigator.sendBeacon(ENDPOINT, new Blob([body], { type: "text/plain" })); } catch (e) {}
-    if (!sent) {
-      try {
-        var p = w.fetch(ENDPOINT, { method: "POST", body: body, keepalive: true, mode: "no-cors", headers: { "content-type": "text/plain" } });
-        if (p && p.catch) p.catch(function () {});
-      } catch (e) {}
-    }
-    return eid;
-  }
-
-  // ViewContent: sinal de interesse, uma vez por página — o que vier primeiro entre 5 s na página
-  // ou rolar até a metade. Vai pelo Pixel e pelo servidor com o MESMO eventID (a Meta conta uma vez).
-  var viewContentEid = null;
-  function sendViewContent() {
-    if (viewContentEid) return;
-    viewContentEid = uuid();
-    pixel("ViewContent", viewContentEid);
-    send("ViewContent", viewContentEid);
-    w.removeEventListener("scroll", onScroll);
-  }
-  function onScroll() {
-    var el = d.documentElement;
-    var seen = (w.scrollY || el.scrollTop) + w.innerHeight;
-    if (el.scrollHeight > 0 && seen / el.scrollHeight >= 0.5) sendViewContent();
-  }
-  w.addEventListener("scroll", onScroll, { passive: true });
-
-  // Página aberta escondida (o Instagram/Facebook pré-carrega a página do anúncio antes do clique; o Chrome pré-renderiza)
-  // não é visita: PageView e o relógio do ViewContent só começam quando a pessoa vê a página. Sem isso as visitas
-  // passavam dos cliques e o connect rate ficava inflado.
-  function isSeen() {
-    return d.visibilityState === "visible" && !d.prerendering;
-  }
-  var seenCbs = [];
-  function onceSeen(cb) {
-    if (isSeen()) return cb();
-    seenCbs.push(cb);
-  }
-  function checkSeen() {
-    if (!isSeen()) return;
-    var cbs = seenCbs;
-    seenCbs = [];
-    for (var i = 0; i < cbs.length; i++) cbs[i]();
-  }
-  d.addEventListener("visibilitychange", checkSeen);
-  d.addEventListener("prerenderingchange", checkSeen);
-  onceSeen(function () { setTimeout(sendViewContent, 5000); });
-
-  // PageView: espera o cookie _fbp aparecer (o Pixel carrega depois), no máximo ~2,5 s.
-  // Se a pessoa sair antes disso, manda na saída mesmo assim.
-  // O Pixel do navegador dispara assim que o painel diz qual é; o envio ao servidor espera o _fbp, com o MESMO eventID.
-  var prePv = PIXEL && w.__tjk.pv;
-  var pageViewEid = typeof prePv === "string" && prePv.length >= 8 && prePv.length <= 64 ? prePv : uuid(), pageViewSent = false, tries = 0;
-
-  // Abre já a ligação com a Meta, enquanto o painel responde qual é o Pixel.
-  if (!PIXEL && !w.fbq) {
-    try { var pc = d.createElement("link"); pc.rel = "preconnect"; pc.href = "https://connect.facebook.net"; d.head.appendChild(pc); } catch (e) {}
-  }
-
-  // Pixel: se a página já carregou no <head>, o PageView já saiu com pageViewEid; data-pixel no <script> (jeito antigo)
-  // ainda vale; senão, o painel diz qual é. A configuração do painel é buscada SEMPRE (traz também as regras de IC).
-  var attrPixel = me && me.getAttribute("data-pixel");
-  if (!PIXEL && PIXEL_RE.test(attrPixel || "")) startPixel(attrPixel);
-  try {
-    var cfg = w.fetch(ORIGIN + "/api/c/config?h=" + encodeURIComponent(w.location.hostname) + "&p=" + encodeURIComponent(w.location.pathname));
-    cfg.then(function (r) { return r.json(); }).then(function (c) {
-      if (!c) return;
-      if (c.ic && c.ic.length) IC_RULES = c.ic;
-      if (c.clone) setupClone(c.clone);
-      if (c.swaps && c.swaps.length) {
-        for (var i = 0; i < c.swaps.length; i++) {
-          var to = String(c.swaps[i].to);
-          SWAPS[String(c.swaps[i].from).toLowerCase()] = to;
-          // O destino da troca também conta como checkout (para o clique registrar o InitiateCheckout).
-          try { var host = new URL(to).hostname; if (CHECKOUT_HOSTS.indexOf(host) === -1) CHECKOUT_HOSTS.push(host); } catch (e) {}
-        }
-        applySwapsNow();
-      }
-      // Teste A/B de ticket: quem foi sorteado para a B vai para os checkouts da B.
-      if (c.ab && c.ab.length) {
-        var mine = cookie("tjk_ab");
-        for (var t = 0; t < c.ab.length; t++) {
-          if (mine !== c.ab[t].test + ".B" || !c.ab[t].swaps) continue;
-          for (var s2 = 0; s2 < c.ab[t].swaps.length; s2++) {
-            try {
-              var fromU = new URL(String(c.ab[t].swaps[s2].from));
-              var toS = String(c.ab[t].swaps[s2].to);
-              SWAPS[swapKey(fromU)] = toS;
-              var h2 = new URL(toS).hostname;
-              if (CHECKOUT_HOSTS.indexOf(h2) === -1) CHECKOUT_HOSTS.push(h2);
-            } catch (e) {}
-          }
-        }
-        applySwapsNow();
-      }
-      if (c.pixel) startPixel(String(c.pixel));
-    }).catch(function () {});
-  } catch (e) {}
-
-  var pageSeen = false;
-  function sendPageView() {
-    if (pageViewSent || !pageSeen) return;
-    pageViewSent = true;
-    send("PageView", pageViewEid);
-  }
-  onceSeen(function () {
-    pageSeen = true;
-    (function waitFbp() {
-      if (cookie("_fbp") || tries++ >= 10) return sendPageView();
-      setTimeout(waitFbp, 250);
-    })();
-  });
-  // Saiu antes do _fbp aparecer: manda assim mesmo (só se chegou a ver a página).
-  w.addEventListener("pagehide", sendPageView);
-
-  // Ajusta um link de checkout: aplica a troca do painel (se houver) e garante a etiqueta (src).
+  // Ajusta um link de checkout:  // Ajusta um link de checkout: aplica a troca do painel (se houver) e garante a etiqueta (src).
   // A troca leva junto os parâmetros do link original (UTMs, src etc.) e mantém os do novo (ex.: ?off= da Hotmart).
   // Devolve true se o link é de checkout.
   function prepareLink(a) {
@@ -258,15 +111,7 @@
       var tagged = taggedTerm(href.searchParams.get("utm_term"), uid);
       if (href.searchParams.get("utm_term") !== tagged) href.searchParams.set("utm_term", tagged);
     }
-    // Wiapy: o checkout não roda o Pixel; ele lê o fbc de ?fbclick= e o fbp de ?fbp= (e devolve os dois no aviso da
-    // venda). Sem isso o aviso vem com o cookie antigo do checkout ou vazio. Atualiza a cada clique (o _fbp pode
-    // aparecer depois que o link foi ajustado).
-    if (href.hostname === "pay.wiapy.com") {
-      var fbc = cookie("_fbc") || fbcFromUrl(), fbp = cookie("_fbp");
-      if (fbc && href.searchParams.get("fbclick") !== fbc) href.searchParams.set("fbclick", fbc);
-      if (fbp && href.searchParams.get("fbp") !== fbp) href.searchParams.set("fbp", fbp);
-    }
-    if (a.href !== href.toString()) setHref(a, href.toString());
+    if (a.href !== href.toString())    if (a.href !== href.toString()) setHref(a, href.toString());
     if (to && a.setAttribute) {
       a.setAttribute("data-tjk-key", key);
       a.setAttribute("data-tjk-out", a.href);
@@ -274,21 +119,7 @@
     return true;
   }
 
-  // fbc no formato da Meta montado do fbclid da URL, para quando o Pixel ainda não criou o cookie _fbc. Calculado uma
-  // vez só: um valor novo a cada chamada mudaria o link sem parar (o observador de links reage a cada mudança).
-  var urlFbc;
-  function fbcFromUrl() {
-    if (urlFbc === undefined) {
-      urlFbc = null;
-      try {
-        var id = new URL(w.location.href).searchParams.get("fbclid");
-        if (id) urlFbc = "fb.1." + Date.now() + "." + id;
-      } catch (e) {}
-    }
-    return urlFbc;
-  }
-
-  // Troca os links já na tela (o link certo aparece até ao segurar o dedo no botão) e os que o React
+  // Troca os links já na tela  // Troca os links já na tela (o link certo aparece até ao segurar o dedo no botão) e os que o React
   // desenhar depois. O clique continua conferindo, como garantia.
   var observing = false;
   function applySwapsNow() {
@@ -394,8 +225,7 @@
       for (var k = 0; k < keys.length; k++) if (now - seen[keys[k]] >= 86400000) delete seen[keys[k]];
       w.localStorage.setItem(LINKS_KEY, JSON.stringify(seen));
     } catch (e) {}
-    var px = PIXEL || (PIXEL_RE.test(attrPixel || "") ? attrPixel : undefined);
-    var body = JSON.stringify({ v: 1, url: w.location.href, t: String(d.title || "").slice(0, 150), px: px || undefined, l: fresh.slice(0, 20) });
+    var body = JSON.stringify({ v: 1, url: w.location.href, t: String(d.title || "").slice(0, 150), l: fresh.slice(0, 20) });
     try {
       if (!w.navigator.sendBeacon(ORIGIN + "/api/c/l", new Blob([body], { type: "text/plain" }))) throw 0;
     } catch (e) {
@@ -484,16 +314,9 @@
     };
   }
 
-  // InitiateCheckout: clique em qualquer link de checkout (inclusive botão do meio / nova aba).
-  var lastIc = 0;
-  function fireCheckout() {
-    if (Date.now() - lastIc <= 3000) return;
-    lastIc = Date.now();
-    var icEid = uuid();
-    pixel("InitiateCheckout", icEid);
-    send("InitiateCheckout", icEid);
-  }
-  // O clique bate com alguma regra de IC da página? (texto do botão contém / classe ou seletor CSS / link contém)
+  // Eventos de checkout da Meta desativados.
+  function fireCheckout() {}
+  // O clique bate com alguma regra de IC  // O clique bate com alguma regra de IC da página? (texto do botão contém / classe ou seletor CSS / link contém)
   function matchesIcRule(target) {
     if (!IC_RULES.length || !target || !target.closest) return false;
     var el = target.closest("a,button,[role=button],input[type=submit],input[type=button],label") || target;
@@ -519,27 +342,8 @@
     return false;
   }
 
-  // Páginas com botão (sem link) montam o checkout copiando o endereço da página (location.search): no clique, antes do
-  // botão agir, o fbc/fbp da página entram no endereço como ?fbclick=/&fbp= (o que o checkout da Wiapy lê), e a
-  // etiqueta do visitante no fim do utm_term (o painel a tira das UTMs da página e das vendas).
-  function putClickIds() {
-    var fbc = cookie("_fbc") || fbcFromUrl(), fbp = cookie("_fbp"), uid = visitorId();
-    if (!fbc && !fbp && !uid) return;
-    try {
-      var l = new URL(w.location.href), changed = false;
-      if (fbc && l.searchParams.get("fbclick") !== fbc) { l.searchParams.set("fbclick", fbc); changed = true; }
-      if (fbp && l.searchParams.get("fbp") !== fbp) { l.searchParams.set("fbp", fbp); changed = true; }
-      if (uid) {
-        var tagged = taggedTerm(l.searchParams.get("utm_term"), uid);
-        if (l.searchParams.get("utm_term") !== tagged) { l.searchParams.set("utm_term", tagged); changed = true; }
-      }
-      if (changed) w.history.replaceState(w.history.state, "", l.toString());
-    } catch (err) {}
-  }
-
-  function onCheckoutClick(e) {
+  function onCheckoutClick(e) {  function onCheckoutClick(e) {
     if (e.type === "auxclick" && e.button !== 1) return;
-    putClickIds();
     if (e.target && e.target.closest) {
       lastTap = e.target.closest("a,button,[role=button],input[type=submit],input[type=button]") || e.target;
       lastTapAt = Date.now();
