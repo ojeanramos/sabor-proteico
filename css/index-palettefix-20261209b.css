@@ -53,3 +53,6 @@
 /* Cores de preço e acentos suaves alinhados à referência original */
 .front-hero-price{color:#16A34A!important}
 .front-pricing-grid .text-3xl.sm\\:text-5xl{color:#16A34A}
+
+@media(min-width:768px){.md\\:bg-\\[\\#FCE7F3\\]{--tw-bg-opacity:1;background-color:rgb(252 231 243 / var(--tw-bg-opacity))}.md\\:border-\\[\\#FBCFE8\\]{--tw-border-opacity:1;border-color:rgb(251 207 232 / var(--tw-border-opacity))}}
+.front-pricing-grid .line-through{color:#C2410C!important;text-decoration-color:#C2410C!important}
