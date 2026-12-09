@@ -3,6 +3,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>70 Sobremesas Proteicas</title>
   <meta name="description" content="70 sobremesas proteicas práticas e econômicas, com receitas organizadas, ingredientes, medidas e informações nutricionais.">
+  <meta name="robots" content="noindex,nofollow">
   <meta property="og:title" content="70 Sobremesas Proteicas">
   <meta property="og:description" content="70 sobremesas proteicas práticas e econômicas, com receitas organizadas, ingredientes, medidas e informações nutricionais.">
   <meta property="og:image" content="images/banner_hero.png">
@@ -11,14 +12,56 @@
   <meta name="twitter:description" content="70 sobremesas proteicas práticas e econômicas, com receitas organizadas, ingredientes, medidas e informações nutricionais.">
   <meta name="twitter:image" content="images/banner_hero.png">
   <link rel="preload" as="image" href="images/banner_hero.webp" type="image/webp" fetchpriority="high">
-<script type="module" src="js/index-palettefix-20261209c.js"></script>
-  <link rel="stylesheet" crossorigin="" href="css/index-palettefix-20261209c.css">
+  <script>
+    if (new URLSearchParams(location.search).get("palette") === "grok") {
+      document.documentElement.classList.add("palette-grok");
+    }
+  </script>
+  <script type="module" src="js/index-palettefix-20261209c.js"></script>
+  <link rel="stylesheet" crossorigin href="css/index-palettefix-20261209c.css">
+  <style>
+    html.palette-grok [class*="text-[#6D28D9]"] { color:#5B21B6 !important; }
+    html.palette-grok [class*="text-[#4C1D95]"] { color:#3B0764 !important; }
+    html.palette-grok [class*="bg-[#4C1D95]"] { background-color:#3B0764 !important; }
+    html.palette-grok [class*="bg-[#C2410C]"] { background-color:#EA580C !important; }
+    html.palette-grok [class*="bg-[#9A3412]"] { background-color:#C2410C !important; }
+    html.palette-grok [class*="text-[#C2410C]"] { color:#EA580C !important; }
+    html.palette-grok [class*="border-[#6D28D9]"] { border-color:#5B21B6 !important; }
+    html.palette-grok [class*="border-[#FF6B00]"] { border-color:#EA580C !important; }
+    html.palette-grok [class*="border-[#FFD43B]"] { border-color:#EAB308 !important; }
+    html.palette-grok [class*="bg-[#FCE7F3]"] { background-color:#F5E9D9 !important; }
+    html.palette-grok [class*="border-[#FCE7F3]"] { border-color:#E7D6C3 !important; }
+    html.palette-grok [class*="from-[#6D28D9]"] { --tw-gradient-from:#5B21B6 var(--tw-gradient-from-position) !important; --tw-gradient-to:rgb(91 33 182 / 0) var(--tw-gradient-to-position) !important; }
+    html.palette-grok [class*="via-[#4C1D95]"] { --tw-gradient-stops:var(--tw-gradient-from),#3B0764 var(--tw-gradient-via-position),var(--tw-gradient-to) !important; }
+    html.palette-grok [class*="to-[#C2410C]"] { --tw-gradient-to:#EA580C var(--tw-gradient-to-position) !important; }
+    html.palette-grok [class*="to-[#FF6B00]"] { --tw-gradient-to:rgb(234 88 12 / .15) var(--tw-gradient-to-position) !important; }
+    html.palette-grok [class*="hover:bg-[#9A3412]"]:hover { background-color:#C2410C !important; }
+    html.palette-grok [class*="hover:border-[#6D28D9]"]:hover { border-color:#5B21B6 !important; }
+    html.palette-grok .front-hero-title { background-image:linear-gradient(to right,#5B21B6,#3B0764,#EA580C) !important; }
+    html.palette-grok .front-hero-old-price,
+    html.palette-grok .front-plan-old-price,
+    html.palette-grok .front-bonus-old-price { color:#B91C1C !important; text-decoration-color:#B91C1C !important; }
+    html.palette-grok .front-hero-price,
+    html.palette-grok .front-plan-price { color:#4D7C0F !important; }
+    html.palette-grok .front-bonus-card { background:#FFFFFF !important; border-color:#E7D6C3 !important; }
+    html.palette-grok .front-bonus-title { color:#5B21B6 !important; }
+    html.palette-grok .front-bonus-free-label { background:#F5E9D9 !important; color:#92400E !important; }
+    html.palette-grok .front-plan-bonus-highlight { background:#FFF8EB !important; border-color:#E7C99D !important; }
+    html.palette-grok .front-plan-bonus-text { color:#78350F !important; }
+    html.palette-grok .front-offer-footer { background:#1C1917 !important; border-top-color:#EA580C !important; }
+    html.palette-grok .front-offer-footer-title { color:#EAB308 !important; }
+    html.palette-grok .front-offer-footer-copy { color:#E7E0D8 !important; }
+    html.palette-grok .front-offer-footer-divider { background:#57534E !important; }
+    html.palette-grok .front-offer-footer-copyright { color:#A8A29E !important; }
+    html.palette-grok .mobile-first-offer > .fixed.top-0 { background:#EA580C !important; }
+    html.palette-grok .mobile-first-offer section.bg-\[\#1E1E1E\] { background:#3B0764 !important; }
+    html.palette-grok .mobile-first-offer [class*="text-[#FFD43B]"] { color:#EAB308 !important; }
+    html.palette-grok .mobile-first-offer [class*="bg-[#FFD43B]"] { background-color:#EAB308 !important; }
+    html.palette-grok .mobile-first-offer [class*="border-[#FFD43B]"] { border-color:#EAB308 !important; }
+    html.palette-grok .mobile-first-offer [class*="!bg-[#FFD43B]"] { background-color:#EAB308 !important; }
+    html.palette-grok .mobile-first-offer [class*="!text-[#1E1E1E]"] { color:#1C1917 !important; }
+  </style>
 </head>
-
 <body style="background:#FFF7ED">
   <div id="root" style="min-height:100vh;background:#FFF7ED"></div>
-
-
-
-
 </body></html>
