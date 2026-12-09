@@ -13,7 +13,7 @@
   <link rel="dns-prefetch" href="https://app.zuptos.com.br">
   <link rel="preload" as="image" href="images/banner_hero.webp" type="image/webp" fetchpriority="high">
   <!-- Tajokefy: cole no <head>, antes dos outros scripts -->
-  <script async="" src="js/fbevents.js"></script><script>
+  <script>
   (function (w, d) {
     try {
       var K = "_tjk", RE = /^[A-Za-z0-9]{20}$/, id = null;
@@ -40,31 +40,7 @@
     } catch (e) {}
   })(window, document);
   </script>
-  <!-- Pixel da Meta deste domínio já no <head>: carrega junto com a página (sem esperar o painel),
-       para quem sai rápido também ser contado. O s.js do Tajokefy usa este mesmo Pixel e o mesmo eventID. -->
-  <link rel="preconnect" href="https://connect.facebook.net">
-  <link rel="preconnect" href="https://painel.tajokefy.online">
-  <script>
-  (function (w, d) {
-    try {
-      var P = "4005781036382860";
-      if (w.fbq) return;
-      var n = (w.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); });
-      if (!w._fbq) w._fbq = n;
-      n.push = n; n.loaded = true; n.version = "2.0"; n.queue = [];
-      var t = d.createElement("script"); t.async = true; t.src = "https://connect.facebook.net/en_US/fbevents.js";
-      var s0 = d.getElementsByTagName("script")[0]; s0.parentNode.insertBefore(t, s0);
-      var tjk = (w.__tjk = w.__tjk || {});
-      // external_id em texto: o Pixel faz o hash (o servidor manda o mesmo hash).
-      w.fbq("init", P, tjk.id ? { external_id: tjk.id } : {});
-      var eid = w.crypto && w.crypto.randomUUID ? w.crypto.randomUUID() : "pv-" + Date.now() + "-" + Math.random().toString(36).slice(2);
-      w.fbq("track", "PageView", {}, { eventID: eid });
-      tjk.pixel = P;
-      tjk.pv = eid;
-    } catch (e) {}
-  })(window, document);
-  </script>
-  <script src="js/s.js" async=""></script>
+<script src="js/s.js" async=""></script>
   <script type="module" src="js/index-palettefix-20261209c.js"></script>
   <link rel="stylesheet" crossorigin="" href="css/index-palettefix-20261209c.css">
 </head>
